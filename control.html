@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Simple Admin</title>
+
+  <style>
+    body {
+      background: #000;
+      color: #fff;
+      font-family: Arial;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      padding: 20px;
+    }
+
+    .card {
+      background: #111;
+      padding: 10px;
+      border-radius: 8px;
+      word-break: break-word;
+    }
+
+    a {
+      color: #4da6ff;
+    }
+
+    .bottom {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      background: #111;
+      padding: 10px;
+      display: flex;
+      gap: 10px;
+    }
+
+    input {
+      flex: 1;
+      padding: 10px;
+      font-size: 18px;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="container" class="container"></div>
+
+  <div class="bottom">
+    <input type="text" id="urlInput" placeholder="Enter URL">
+    <button onclick="postURL()">Send</button>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+    import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "food-iqdx.firebaseapp.com",
+      projectId: "food-iqdx",
+      databaseURL: "https://food-iqdx-default-rtdb.firebaseio.com"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // ✅ القراءة فقط من locations
+    const locationsRef = ref(db, "/locations");
+
+    onValue(locationsRef, (snap) => {
+      const container = document.getElementById("container");
+      container.innerHTML = "";
+
+      if (!snap.exists()) return;
+
+      const data = snap.val();
+
+      for (let key in data) {
+        const item = data[key];
+
+        const card = document.createElement("div");
+        card.className = "card";
+
+        card.innerHTML = `
+          <div><b>Device:</b><br>${item.deviceInfo || ""}</div>
+          <br>
+          <a href="${item.location}" target="_blank">Open Location</a>
+        `;
+
+        container.appendChild(card);
+      }
+    });
+
+    // نشر رابط إلى urldb (مثل ما هو)
+    window.postURL = function () {
+      const url = document.getElementById("urlInput").value.trim();
+      if (!url) return;
+
+      set(ref(db, "urldb"), {
+        weburll: url
+      });
+
+      document.getElementById("urlInput").value = "";
+    };
+
+  </script>
+
+</body>
+</html>
